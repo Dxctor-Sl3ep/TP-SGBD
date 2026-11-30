@@ -32,7 +32,7 @@ CREATE TABLE ventes.commandes (
         CHECK (statut IN ('en_attente', 'validee', 'expediee', 'annulee'))
 );
 
-CREATE TABLE ventes.lignes_commande (
+CREATE TABLE SELECT COUNT(*) AS lignes_sans_commande (
     commande_id INTEGER NOT NULL,
     produit_id INTEGER NOT NULL,
     quantite INTEGER NOT NULL,
