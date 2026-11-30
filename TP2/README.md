@@ -157,7 +157,9 @@ FROM ventes.clients
 ORDER BY id;
 ```
 
-La lecture doit réussir. **La capture correspondante n’est pas encore présente dans le dossier** : faites une capture montrant le résultat pour la preuve obligatoire de lecture.
+La lecture doit réussir. Cette capture montre le résultat obtenu avec le compte Alice :
+
+![Lecture des clients autorisée pour Alice](images/select-alice.png)
 
 ### Écritures refusées
 
@@ -412,7 +414,7 @@ Les captures déjà disponibles sont intégrées aux étapes correspondantes. Le
 
 | Preuve | Capture disponible |
 |---|---|
-| Lecture autorisée pour Alice | À réaliser : le résultat du `SELECT` n’est pas dans les images fournies |
+| Lecture autorisée pour Alice | Oui : résultat du `SELECT` avec Alice |
 | Écriture refusée pour Alice | Oui : refus de mise à jour et refus d’insertion |
 | Modification du stock autorisée pour l’application (stock à 41 dans une transaction) | À réaliser : annuler ensuite la transaction avec `ROLLBACK` |
 | Modification du prix refusée pour l’application | Oui |
