@@ -18,7 +18,8 @@ Docker avec Docker Compose, un navigateur et le fichier local `.env` à la racin
 
 | Fichier | Rôle |
 |---|---|
-| [`../environnement/compose.yaml`](../environnement/compose.yaml) | Configuration des conteneurs PostgreSQL et pgAdmin |
+| [`../compose.yaml`](../compose.yaml) | Point d’entrée Compose à utiliser depuis la racine |
+| [`../environnement/compose.yaml`](../environnement/compose.yaml) | Définition des conteneurs PostgreSQL et pgAdmin |
 | `.env` (à la racine) | Identifiants locaux nécessaires au démarrage ; ne pas le transmettre |
 | [`../.gitignore`](../.gitignore) | Exclut les secrets et sauvegardes locales du dépôt |
 | [`../environnement/sql/01_structure.sql`](../environnement/sql/01_structure.sql) | Création du schéma, des tables et contraintes |
@@ -28,7 +29,7 @@ Docker avec Docker Compose, un navigateur et le fichier local `.env` à la racin
 
 ## Environnement et précautions
 
-Les ressources d’exécution sont regroupées dans [`../environnement/`](../environnement/) ; `.env` et `.gitignore` restent à la racine. Lancez les commandes Docker Compose depuis la racine avec `--env-file .env -f environnement/compose.yaml`. Le serveur pgAdmin est accessible à l’adresse [http://localhost:8085](http://localhost:8085) ; les identifiants sont définis dans `.env`. Ne partagez jamais ce fichier ni les mots de passe qu’il contient.
+La définition des services et les ressources d’exécution sont dans [`../environnement/`](../environnement/). Le point d’entrée [`../compose.yaml`](../compose.yaml) et le fichier `.env` sont à la racine. Depuis la racine, les commandes Compose n’ont besoin d’aucun paramètre de chemin. Le serveur pgAdmin est accessible à l’adresse [http://localhost:8085](http://localhost:8085) ; les identifiants sont définis dans `.env`. Ne partagez jamais ce fichier ni les mots de passe qu’il contient.
 
 Les scripts de structure et de données sont à exécuter une seule fois dans `nova_services`. Ne supprimez pas les volumes Docker : ils contiennent les données du laboratoire.
 
@@ -41,7 +42,7 @@ docker --version
 docker compose version
 ```
 
-Le fichier `.env` à la racine définit les deux comptes indépendants : le compte PostgreSQL et le compte de connexion à pgAdmin. Comme `compose.yaml` se trouve dans `environnement/`, passez `--env-file .env` aux commandes Compose exécutées depuis la racine.
+Le fichier `.env` à la racine définit les deux comptes indépendants : le compte PostgreSQL et le compte de connexion à pgAdmin. Le point d’entrée Compose à la racine charge ce fichier automatiquement. Exécutez les commandes Docker depuis la racine du dépôt.
 
 Vérifiez qu’il contient les variables suivantes :
 
@@ -61,8 +62,8 @@ Remplacez les deux valeurs d’exemple par **deux mots de passe distincts de 16 
 Depuis la racine du dépôt, démarrez les conteneurs :
 
 ```bash
-docker compose --env-file .env -f environnement/compose.yaml up -d
-docker compose --env-file .env -f environnement/compose.yaml ps
+docker compose up -d
+docker compose ps
 ```
 
 Attendez que `postgres` affiche l’état `healthy` et que `pgadmin` soit démarré. Au premier lancement, Docker doit éventuellement télécharger les images et PostgreSQL initialise son stockage.
@@ -70,8 +71,8 @@ Attendez que `postgres` affiche l’état `healthy` et que `pgadmin` soit démar
 En cas de problème, consultez les journaux :
 
 ```bash
-docker compose --env-file .env -f environnement/compose.yaml logs --tail=50 postgres
-docker compose --env-file .env -f environnement/compose.yaml logs --tail=50 pgadmin
+docker compose logs --tail=50 postgres
+docker compose logs --tail=50 pgadmin
 ```
 
 **Démarrage des services :**
@@ -399,7 +400,7 @@ FROM ventes.clients;
 Depuis la racine du dépôt, arrêtez et supprimez les conteneurs :
 
 ```bash
-docker compose --env-file .env -f environnement/compose.yaml down
+docker compose down
 ```
 
 **N’ajoutez pas `-v`** : cette option supprimerait aussi les volumes et les données du TP.
@@ -407,8 +408,8 @@ docker compose --env-file .env -f environnement/compose.yaml down
 Recréez les conteneurs et attendez que PostgreSQL soit `healthy` :
 
 ```bash
-docker compose --env-file .env -f environnement/compose.yaml up -d
-docker compose --env-file .env -f environnement/compose.yaml ps
+docker compose up -d
+docker compose ps
 ```
 
 Reconnectez-vous au serveur dans pgAdmin, ouvrez un nouveau Query Tool sur `nova_services` et relancez le comptage. Le résultat doit toujours être **6**.
@@ -430,7 +431,7 @@ Reconnectez-vous au serveur dans pgAdmin, ouvrez un nouveau Query Tool sur `nova
 Depuis la racine du dépôt :
 
 ```bash
-docker compose --env-file .env -f environnement/compose.yaml exec postgres psql -h 127.0.0.1 -U nova_admin -d nova_services -W
+docker compose exec postgres psql -h 127.0.0.1 -U nova_admin -d nova_services -W
 ```
 
 Saisissez le mot de passe PostgreSQL défini dans `.env`, puis exécutez :
@@ -470,12 +471,12 @@ Ne supprimez pas les volumes pour résoudre un simple problème d’authentifica
 Depuis la racine du dépôt, arrêtez les conteneurs sans supprimer les données :
 
 ```bash
-docker compose --env-file .env -f environnement/compose.yaml stop
+docker compose stop
 ```
 
 Pour reprendre plus tard :
 
 ```bash
-docker compose --env-file .env -f environnement/compose.yaml start
-docker compose --env-file .env -f environnement/compose.yaml ps
+docker compose start
+docker compose ps
 ```

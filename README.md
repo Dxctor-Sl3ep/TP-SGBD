@@ -22,11 +22,11 @@ Les réponses aux questions et mini-exercices sont dans des fichiers séparés :
 
 ## Environnement commun
 
-Le fichier Compose du laboratoire est [`environnement/compose.yaml`](./environnement/compose.yaml). Le fichier `.env` et le `.gitignore` sont à la racine du dépôt, hors du dossier `environnement/`. Exécutez les commandes depuis la racine et indiquez explicitement le fichier d’environnement :
+Le point d’entrée Compose [`compose.yaml`](./compose.yaml) est à la racine du dépôt. Il inclut la définition des services de [`environnement/compose.yaml`](./environnement/compose.yaml) et charge automatiquement le fichier `.env`, également situé à la racine. Cette inclusion requiert Docker Compose v2.20 ou ultérieur. Depuis la racine, démarrez et vérifiez les services avec :
 
 ```bash
-docker compose --env-file .env -f environnement/compose.yaml up -d
-docker compose --env-file .env -f environnement/compose.yaml ps
+docker compose up -d
+docker compose ps
 ```
 
 Le serveur PostgreSQL est accessible par le service `postgres` sur le réseau Docker. pgAdmin est disponible dans un navigateur à l’adresse [http://localhost:8085](http://localhost:8085). Les identifiants locaux sont définis dans le fichier `.env` à la racine.
@@ -37,14 +37,15 @@ Les TP utilisent généralement la base `nova_services` et le compte d’adminis
 SELECT current_database(), session_user, current_user;
 ```
 
-Ne partagez pas `.env`, les mots de passe ou les captures qui les révèlent. N’ajoutez pas `-v` à la commande `docker compose --env-file .env -f environnement/compose.yaml down` : cela supprimerait les données des volumes.
+Ne partagez pas `.env`, les mots de passe ou les captures qui les révèlent. N’ajoutez pas `-v` à la commande `docker compose down` : cela supprimerait les données des volumes.
 
 ## Organisation du dépôt
 
 | Dossier | Contenu |
 |---|---|
 | [`TP1/`](./TP1/) | Guides, questions et captures du premier TP |
-| [`environnement/`](./environnement/) | Fichier Compose, scripts SQL et sauvegardes locales |
+| [`compose.yaml`](./compose.yaml) | Point d’entrée Compose utilisable depuis la racine |
+| [`environnement/`](./environnement/) | Définition des services, scripts SQL et sauvegardes locales |
 | `.env` | Variables locales à créer ; ne pas versionner ni partager |
 | [`.gitignore`](./.gitignore) | Exclut notamment `.env`, les sauvegardes et les fichiers temporaires |
 | [`TP2/`](./TP2/) | Guide de gestion des rôles, questions et captures |
@@ -58,12 +59,12 @@ Chaque guide suit la même structure générale : prérequis, objectifs, fichier
 Pour arrêter les conteneurs sans supprimer les données, depuis la racine du dépôt :
 
 ```bash
-docker compose --env-file .env -f environnement/compose.yaml stop
+docker compose stop
 ```
 
 Pour les redémarrer :
 
 ```bash
-docker compose --env-file .env -f environnement/compose.yaml start
-docker compose --env-file .env -f environnement/compose.yaml ps
+docker compose start
+docker compose ps
 ```

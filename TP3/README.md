@@ -24,7 +24,7 @@ TP1 et TP2 sont terminés. PostgreSQL et pgAdmin sont disponibles, `nova_service
 
 ## Environnement et précautions
 
-Les commandes Docker utilisent le fichier [`../environnement/compose.yaml`](../environnement/compose.yaml) et doivent être lancées depuis la racine avec `--env-file .env -f environnement/compose.yaml`. Les requêtes SQL se font dans pgAdmin avec `nova_admin`. Vérifiez `current_database()` avant chaque commande : la création des bases se fait dans `postgres`, tandis que les contrôles de données se font dans la base concernée.
+Les commandes Docker Compose se lancent depuis la racine avec le point d’entrée [`../compose.yaml`](../compose.yaml), qui charge `.env` et inclut la définition des services dans [`../environnement/compose.yaml`](../environnement/compose.yaml). Les requêtes SQL se font dans pgAdmin avec `nova_admin`. Vérifiez `current_database()` avant chaque commande : la création des bases se fait dans `postgres`, tandis que les contrôles de données se font dans la base concernée.
 
 Ne modifiez pas `nova_services` après avoir enregistré l’état de référence. Gardez les sauvegardes et les fichiers exportés hors du dépôt et ne partagez pas de mots de passe.
 
@@ -59,8 +59,8 @@ Une fréquence seule ne garantit pas le RPO si plusieurs sauvegardes échouent :
 Depuis la racine du dépôt, démarrez PostgreSQL et vérifiez les services :
 
 ```bash
-docker compose --env-file .env -f environnement/compose.yaml up -d
-docker compose --env-file .env -f environnement/compose.yaml ps
+docker compose up -d
+docker compose ps
 ```
 
 Dans pgAdmin, ouvrez le Query Tool de `nova_services` avec le compte `nova_admin` :
@@ -166,7 +166,7 @@ printf '%s\n' "$TP3_BACKUP"
 Gardez ce terminal ouvert : les variables `TP3_DATE` et `TP3_BACKUP` sont nécessaires pour les étapes suivantes. Créez l’archive au format custom. Le fichier `.partial` n’est renommé en sauvegarde qu’en cas de réussite :
 
 ```bash
-if docker compose --env-file .env -f environnement/compose.yaml exec -T postgres pg_dump -U nova_admin -d nova_services --format=custom > "${TP3_BACKUP}.partial"
+if docker compose exec -T postgres pg_dump -U nova_admin -d nova_services --format=custom > "${TP3_BACKUP}.partial"
 then
   mv "${TP3_BACKUP}.partial" "$TP3_BACKUP"
   printf 'Sauvegarde créée : %s\n' "$TP3_BACKUP"
@@ -190,7 +190,7 @@ ls -lh "$TP3_BACKUP"
 Affichez la liste des objets contenus dans l’archive :
 
 ```bash
-docker compose --env-file .env -f environnement/compose.yaml exec -T postgres pg_restore --list < "$TP3_BACKUP"
+docker compose exec -T postgres pg_restore --list < "$TP3_BACKUP"
 ```
 
 Vérifiez notamment la présence du schéma `ventes`, des quatre tables, des données (`TABLE DATA`), des contraintes et des ACL.
@@ -214,7 +214,7 @@ Une empreinte confirme que le fichier n’a pas changé depuis son calcul ; elle
 
 ```bash
 TP3_GLOBALS="environnement/backups/globals_${TP3_DATE}.sql"
-if docker compose --env-file .env -f environnement/compose.yaml exec -T postgres pg_dumpall -U nova_admin --globals-only --no-role-passwords > "${TP3_GLOBALS}.partial"
+if docker compose exec -T postgres pg_dumpall -U nova_admin --globals-only --no-role-passwords > "${TP3_GLOBALS}.partial"
 then
   mv "${TP3_GLOBALS}.partial" "$TP3_GLOBALS"
   printf 'Objets globaux exportés : %s\n' "$TP3_GLOBALS"
@@ -246,7 +246,7 @@ GRANT CONNECT ON DATABASE nova_services_incident TO nova_lecture, nova_applicati
 Dans le terminal où `TP3_BACKUP` est défini, restaurez l’archive dans cette copie :
 
 ```bash
-docker compose --env-file .env -f environnement/compose.yaml exec -T postgres pg_restore \
+docker compose exec -T postgres pg_restore \
   -U nova_admin \
   --dbname=nova_services_incident \
   --single-transaction \
@@ -345,7 +345,7 @@ Dans le terminal où `TP3_BACKUP` est défini, chronométrez la restauration :
 
 ```bash
 TP3_RESTORE_DEBUT=$(date +%s)
-if docker compose --env-file .env -f environnement/compose.yaml exec -T postgres pg_restore \
+if docker compose exec -T postgres pg_restore \
   -U nova_admin \
   --dbname=nova_services_restauree \
   --clean \
@@ -439,7 +439,7 @@ Résultats attendus : `true`, `false`, `true`, `false`.
 Testez ensuite une vraie connexion d’Alice depuis le terminal :
 
 ```bash
-docker compose --env-file .env -f environnement/compose.yaml exec postgres \
+docker compose exec postgres \
   psql -h 127.0.0.1 -U alice_analyste -d nova_services_restauree -W
 ```
 

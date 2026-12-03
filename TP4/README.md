@@ -30,13 +30,13 @@ SELECT current_database(), current_user;
 
 Le résultat doit être `nova_services` et `nova_admin`. Les requêtes de création de schéma, de table et de données sont à exécuter **une seule fois**. Ne relancez pas l’insertion si la table contient déjà les 200 000 commandes.
 
-Les commandes Docker utilisent le fichier [`../environnement/compose.yaml`](../environnement/compose.yaml) et doivent être lancées depuis la racine avec `--env-file .env -f environnement/compose.yaml`. Si le terminal est dans `TP4`, revenez à la racine avec `cd ..`.
+Les commandes Docker Compose se lancent depuis la racine avec le point d’entrée [`../compose.yaml`](../compose.yaml), qui charge `.env` et inclut la définition des services dans [`../environnement/compose.yaml`](../environnement/compose.yaml). Si le terminal est dans `TP4`, revenez à la racine avec `cd ..`.
 
 ## 1. Démarrer et vérifier les services
 
 ```bash
-docker compose --env-file .env -f environnement/compose.yaml up -d
-docker compose --env-file .env -f environnement/compose.yaml ps
+docker compose up -d
+docker compose ps
 ```
 
 Dans le Query Tool de `nova_services`, vérifiez également la version du serveur :
@@ -337,16 +337,16 @@ services:
 Le volume doit aussi être déclaré dans la section `volumes:` à la fin du fichier. Depuis la racine du dépôt, recréez le service et vérifiez son état :
 
 ```bash
-docker compose --env-file .env -f environnement/compose.yaml up -d
-docker compose --env-file .env -f environnement/compose.yaml ps
+docker compose up -d
+docker compose ps
 ```
 
 Donnez au répertoire monté les droits attendus par PostgreSQL :
 
 ```bash
-docker compose --env-file .env -f environnement/compose.yaml exec -u root postgres \
+docker compose exec -u root postgres \
   chown postgres:postgres /var/lib/postgresql/tablespaces/atelier
-docker compose --env-file .env -f environnement/compose.yaml exec -u root postgres \
+docker compose exec -u root postgres \
   chmod 700 /var/lib/postgresql/tablespaces/atelier
 ```
 

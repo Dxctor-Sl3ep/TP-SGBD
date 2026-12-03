@@ -1,0 +1,5 @@
+name: nova-services-db
+
+include:
+  - path: ./environnement/compose.yaml
+    env_file: ./.env
