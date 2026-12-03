@@ -1,4 +1,4 @@
-# Questions et exercices
+# TP1 — Questions et exercices
 
 ## Questions intégrées au TP
 
@@ -10,7 +10,17 @@ Non. Le conteneur peut être démarré alors que PostgreSQL initialise encore se
 
 Pour conserver l'historique du prix payé. Le prix du catalogue peut changer, mais le montant d'une commande passée doit rester le même qu'a l'achat pour le client.
 
-### Mini-exercice 1 — Afficher les produits dont le stock est inférieur à 35
+### Question 3 — Pourquoi une base contenant quelques lignes occupe-t-elle davantage que la seule taille du texte saisi ?
+
+PostgreSQL stocke aussi des informations de gestion : métadonnées, en-têtes de lignes nécessaires notamment au MVCC... Les journaux WAL peuvent également occuper de l'espace disque.
+
+### Question 4 — Quelle commande valide une modification dans une transaction ?
+
+`COMMIT;` valide les modifications de la transaction.
+
+## Mini-exercices
+
+### 1. Afficher les produits dont le stock est inférieur à 35
 
 ```sql
 SELECT nom, prix, stock
@@ -19,7 +29,7 @@ WHERE stock < 35
 ORDER BY stock;
 ```
 
-### Mini-exercice 2 — Ajouter deux claviers à la commande de Farid
+### 2. Ajouter deux claviers à la commande de Farid
 
 ```sql
 INSERT INTO ventes.lignes_commande (commande_id, produit_id, quantite, prix_unitaire)
@@ -30,14 +40,6 @@ CROSS JOIN ventes.produits AS p
 WHERE cl.email = 'farid@example.com'
   AND p.nom = 'Clavier';
 ```
-
-### Question 3 — Pourquoi une base contenant quelques lignes occupe-t-elle davantage que la seule taille du texte saisi ?
-
-PostgreSQL stocke aussi des informations de gestion : métadonnées, en-têtes de lignes nécessaires notamment au MVCC... Les journaux WAL peuvent également occuper de l'espace disque.
-
-### Question 4 — Quelle commande valide une modification dans une transaction ?
-
-`COMMIT;` valide les modifications de la transaction.
 
 ## Questions de compréhension
 

@@ -1,6 +1,8 @@
 # TP2 — Sécuriser les accès à PostgreSQL avec les rôles et les permissions
 
-> **Prérequis :** le TP1 doit être terminé : les conteneurs PostgreSQL et pgAdmin sont démarrés, la base `nova_services` existe et le schéma `ventes` contient ses quatre tables. Les commandes Docker de ce TP utilisent le fichier `compose.yaml` de `TP1`.
+## Prérequis
+
+Le TP1 doit être terminé : PostgreSQL et pgAdmin sont disponibles, `nova_services` existe et le schéma `ventes` contient ses quatre tables.
 
 ## Objectifs
 
@@ -18,14 +20,19 @@
 | [`TP2 — Sécuriser les accès à PostgreSQL avec les rôles et les permissions.pdf`](./TP2%20%E2%80%94%20S%C3%A9curiser%20les%20acc%C3%A8s%20%C3%A0%20PostgreSQL%20avec%20les%20r%C3%B4les%20et%20les%20permissions.pdf) | Sujet du TP |
 | [`images/`](./images/) | Captures d’écran disponibles |
 
+## Environnement et précautions
+
+Les commandes Docker utilisent le fichier [`../environnement/compose.yaml`](../environnement/compose.yaml) et doivent être lancées depuis la racine avec `--env-file .env -f environnement/compose.yaml`. Les requêtes d’administration s’exécutent dans le Query Tool de `nova_services` avec `nova_admin` et Auto commit activé. Utilisez des connexions pgAdmin distinctes pour `alice_analyste` et `nova_app`, et vérifiez toujours `session_user` avant les tests.
+
+Définissez les mots de passe dans pgAdmin ; ne les inscrivez pas dans les scripts, les README ou les captures.
+
 ## 1. Vérifier la connexion d’administration
 
-Démarrez les services depuis le dossier `TP1` si nécessaire :
+Démarrez les services depuis la racine du dépôt si nécessaire. Si votre terminal est dans `TP2`, revenez à la racine avec `cd ..` :
 
 ```bash
-cd ../TP1
-docker compose up -d
-docker compose ps
+docker compose --env-file .env -f environnement/compose.yaml up -d
+docker compose --env-file .env -f environnement/compose.yaml ps
 ```
 
 Dans pgAdmin, ouvrez le **Query Tool** de `nova_services` sur le serveur **Nova Services**, connecté avec `nova_admin`. Activez **Auto commit?** via la flèche à côté du bouton d’exécution, puis vérifiez la session :
@@ -369,10 +376,10 @@ Avec `nova_admin`, désactivez temporairement les nouvelles connexions d’Alice
 ALTER ROLE alice_analyste NOLOGIN;
 ```
 
-Depuis un terminal dans le dossier `TP1`, lancez :
+Depuis la racine du dépôt, lancez :
 
 ```bash
-docker compose exec postgres psql -h 127.0.0.1 -U alice_analyste -d nova_services -W
+docker compose --env-file .env -f environnement/compose.yaml exec postgres psql -h 127.0.0.1 -U alice_analyste -d nova_services -W
 ```
 
 Saisissez le mot de passe d’Alice à l’invite. La connexion doit être refusée avec un message indiquant que le rôle n’est pas autorisé à se connecter. Ne laissez apparaître aucun mot de passe dans la capture.

@@ -1,6 +1,8 @@
 # TP1 — Découvrir PostgreSQL et administrer une première base de données
 
-> **Important :** toutes les commandes Docker doivent être lancées dans un terminal ouvert dans le dossier `TP1`, là où se trouve `compose.yaml`.
+## Prérequis
+
+Docker avec Docker Compose, un navigateur et le fichier local `.env` à la racine du dépôt sont nécessaires. Ce premier TP ne demande pas d’avoir terminé un TP précédent.
 
 ## Objectifs
 
@@ -16,15 +18,21 @@
 
 | Fichier | Rôle |
 |---|---|
-| [`compose.yaml`](./compose.yaml) | Configuration des conteneurs PostgreSQL et pgAdmin |
-| `.env` | Identifiants locaux nécessaires au démarrage ; ne pas le transmettre |
-| [`.gitignore`](./.gitignore) | Exclut notamment `.env` du dépôt |
-| [`sql/01_structure.sql`](./sql/01_structure.sql) | Création du schéma, des tables et contraintes |
-| [`sql/02_donnees.sql`](./sql/02_donnees.sql) | Import des données initiales |
-| [`sql/03_requetes.sql`](./sql/03_requetes.sql) | Requêtes de consultation |
+| [`../environnement/compose.yaml`](../environnement/compose.yaml) | Configuration des conteneurs PostgreSQL et pgAdmin |
+| `.env` (à la racine) | Identifiants locaux nécessaires au démarrage ; ne pas le transmettre |
+| [`../.gitignore`](../.gitignore) | Exclut les secrets et sauvegardes locales du dépôt |
+| [`../environnement/sql/01_structure.sql`](../environnement/sql/01_structure.sql) | Création du schéma, des tables et contraintes |
+| [`../environnement/sql/02_donnees.sql`](../environnement/sql/02_donnees.sql) | Import des données initiales |
+| [`../environnement/sql/03_requetes.sql`](../environnement/sql/03_requetes.sql) | Requêtes de consultation |
 | [`Questions-Exercices.md`](./Questions-Exercices.md) | Réponses aux questions et solutions des mini-exercices |
 
-## 1. Prérequis et préparation
+## Environnement et précautions
+
+Les ressources d’exécution sont regroupées dans [`../environnement/`](../environnement/) ; `.env` et `.gitignore` restent à la racine. Lancez les commandes Docker Compose depuis la racine avec `--env-file .env -f environnement/compose.yaml`. Le serveur pgAdmin est accessible à l’adresse [http://localhost:8085](http://localhost:8085) ; les identifiants sont définis dans `.env`. Ne partagez jamais ce fichier ni les mots de passe qu’il contient.
+
+Les scripts de structure et de données sont à exécuter une seule fois dans `nova_services`. Ne supprimez pas les volumes Docker : ils contiennent les données du laboratoire.
+
+## 1. Préparer l’environnement
 
 Vous devez avoir Docker avec Docker Compose et un navigateur. Vérifiez Docker depuis un terminal :
 
@@ -33,7 +41,7 @@ docker --version
 docker compose version
 ```
 
-Le fichier `.env` doit se trouver à côté de `compose.yaml`. Il définit les deux comptes indépendants : le compte PostgreSQL et le compte de connexion à pgAdmin.
+Le fichier `.env` à la racine définit les deux comptes indépendants : le compte PostgreSQL et le compte de connexion à pgAdmin. Comme `compose.yaml` se trouve dans `environnement/`, passez `--env-file .env` aux commandes Compose exécutées depuis la racine.
 
 Vérifiez qu’il contient les variables suivantes :
 
@@ -50,11 +58,11 @@ Remplacez les deux valeurs d’exemple par **deux mots de passe distincts de 16 
 
 ## 2. Démarrer les services
 
-Depuis le dossier `TP1`, démarrez les conteneurs :
+Depuis la racine du dépôt, démarrez les conteneurs :
 
 ```bash
-docker compose up -d
-docker compose ps
+docker compose --env-file .env -f environnement/compose.yaml up -d
+docker compose --env-file .env -f environnement/compose.yaml ps
 ```
 
 Attendez que `postgres` affiche l’état `healthy` et que `pgadmin` soit démarré. Au premier lancement, Docker doit éventuellement télécharger les images et PostgreSQL initialise son stockage.
@@ -62,8 +70,8 @@ Attendez que `postgres` affiche l’état `healthy` et que `pgadmin` soit démar
 En cas de problème, consultez les journaux :
 
 ```bash
-docker compose logs --tail=50 postgres
-docker compose logs --tail=50 pgadmin
+docker compose --env-file .env -f environnement/compose.yaml logs --tail=50 postgres
+docker compose --env-file .env -f environnement/compose.yaml logs --tail=50 pgadmin
 ```
 
 **Démarrage des services :**
@@ -118,7 +126,7 @@ Le résultat doit indiquer `nova_services`, `nova_admin` et PostgreSQL 17.x. Ex�
 
 ## 5. Créer le schéma et les tables
 
-Dans le **Query Tool** de `nova_services`, ouvrez [`sql/01_structure.sql`](./sql/01_structure.sql), copiez son contenu dans l’éditeur si nécessaire, puis exécutez le script complet.
+Dans le **Query Tool** de `nova_services`, ouvrez [`../environnement/sql/01_structure.sql`](../environnement/sql/01_structure.sql), copiez son contenu dans l’éditeur si nécessaire, puis exécutez le script complet.
 
 Actualisez l’arborescence et développez **Schemas → ventes → Tables**. Quatre tables doivent apparaître :
 
@@ -137,7 +145,7 @@ Les captures suivantes montrent également les quatre tables du schéma `ventes`
 
 ## 6. Importer les données initiales
 
-Toujours dans le Query Tool de `nova_services`, ouvrez [`sql/02_donnees.sql`](./sql/02_donnees.sql) et exécutez-le **une seule fois**, après le script de structure.
+Toujours dans le Query Tool de `nova_services`, ouvrez [`../environnement/sql/02_donnees.sql`](../environnement/sql/02_donnees.sql) et exécutez-le **une seule fois**, après le script de structure.
 
 Vérifiez les volumes de données :
 
@@ -155,7 +163,7 @@ Résultats attendus : 5 clients, 5 produits, 4 commandes et 6 lignes de commande
 
 ## 7. Consulter les données et exécuter les requêtes
 
-Ouvrez [`sql/03_requetes.sql`](./sql/03_requetes.sql). Ce fichier contient des requêtes pour :
+Ouvrez [`../environnement/sql/03_requetes.sql`](../environnement/sql/03_requetes.sql). Ce fichier contient des requêtes pour :
 
 1. afficher les clients ;
 2. afficher les clients de Bordeaux ;
@@ -232,7 +240,7 @@ WHERE cl.email = 'farid@example.com'
   AND p.nom = 'Clavier';
 ```
 
-Relancez la requête de calcul des montants dans `sql/03_requetes.sql`. La commande de Farid doit afficher **99.80**. Les cinq montants attendus sont alors 99.70, 189.90, 114.80, 79.80 et 99.80.
+Relancez la requête de calcul des montants dans `../environnement/sql/03_requetes.sql`. La commande de Farid doit afficher **99.80**. Les cinq montants attendus sont alors 99.70, 189.90, 114.80, 79.80 et 99.80.
 
 > **Attention :** l’adresse email du client est unique et la clé primaire de `lignes_commande` empêche d’ajouter deux fois le même produit à la même commande. Si vous avez déjà exécuté ces insertions, ne les relancez pas.
 
@@ -388,10 +396,10 @@ SELECT COUNT(*) AS nombre_clients
 FROM ventes.clients;
 ```
 
-Dans un terminal ouvert dans le dossier `TP1`, arrêtez et supprimez les conteneurs :
+Depuis la racine du dépôt, arrêtez et supprimez les conteneurs :
 
 ```bash
-docker compose down
+docker compose --env-file .env -f environnement/compose.yaml down
 ```
 
 **N’ajoutez pas `-v`** : cette option supprimerait aussi les volumes et les données du TP.
@@ -399,8 +407,8 @@ docker compose down
 Recréez les conteneurs et attendez que PostgreSQL soit `healthy` :
 
 ```bash
-docker compose up -d
-docker compose ps
+docker compose --env-file .env -f environnement/compose.yaml up -d
+docker compose --env-file .env -f environnement/compose.yaml ps
 ```
 
 Reconnectez-vous au serveur dans pgAdmin, ouvrez un nouveau Query Tool sur `nova_services` et relancez le comptage. Le résultat doit toujours être **6**.
@@ -419,10 +427,10 @@ Reconnectez-vous au serveur dans pgAdmin, ouvrez un nouveau Query Tool sur `nova
 
 ## 13. Vérification facultative avec `psql`
 
-Depuis le terminal du dossier `TP1` :
+Depuis la racine du dépôt :
 
 ```bash
-docker compose exec postgres psql -h 127.0.0.1 -U nova_admin -d nova_services -W
+docker compose --env-file .env -f environnement/compose.yaml exec postgres psql -h 127.0.0.1 -U nova_admin -d nova_services -W
 ```
 
 Saisissez le mot de passe PostgreSQL défini dans `.env`, puis exécutez :
@@ -436,7 +444,7 @@ SELECT COUNT(*) FROM ventes.clients;
 
 `\dt` et `\q` sont des commandes propres au client `psql` ; elles ne s’exécutent pas dans le Query Tool de pgAdmin. Cette vérification est facultative.
 
-## 14. Captures et compte rendu
+## 14. Captures et livrables
 
 Les captures disponibles sont intégrées aux étapes correspondantes. Ne faites pas apparaître de mot de passe, le contenu du fichier `.env` ou d’autre identifiant sensible dans une capture.
 
@@ -446,7 +454,7 @@ Répondez aux questions dans [`Questions-Exercices.md`](./Questions-Exercices.md
 
 | Problème | Vérification ou solution |
 |---|---|
-| Le port `8085` est déjà utilisé | Modifiez le port hôte dans `compose.yaml`, par exemple `127.0.0.1:8086:80`, puis ouvrez `http://localhost:8086`. |
+| Le port `8085` est déjà utilisé | Modifiez le port hôte dans `../environnement/compose.yaml`, par exemple `127.0.0.1:8086:80`, puis ouvrez `http://localhost:8086`. |
 | pgAdmin ne trouve pas PostgreSQL | Dans la configuration du serveur, utilisez l’hôte `postgres` et le port `5432`. |
 | L’authentification PostgreSQL échoue | Utilisez le mot de passe `POSTGRES_PASSWORD`, et non le mot de passe de pgAdmin. |
 | Le schéma `ventes` n’apparaît pas | Vérifiez que le Query Tool est ouvert sur `nova_services`, exécutez le script de structure une fois, puis actualisez l’arborescence. |
@@ -459,15 +467,15 @@ Ne supprimez pas les volumes pour résoudre un simple problème d’authentifica
 
 ## 16. Fin de séance et critères de réussite
 
-Pour arrêter les conteneurs sans supprimer les données :
+Depuis la racine du dépôt, arrêtez les conteneurs sans supprimer les données :
 
 ```bash
-docker compose stop
+docker compose --env-file .env -f environnement/compose.yaml stop
 ```
 
 Pour reprendre plus tard :
 
 ```bash
-docker compose start
-docker compose ps
+docker compose --env-file .env -f environnement/compose.yaml start
+docker compose --env-file .env -f environnement/compose.yaml ps
 ```

@@ -1,6 +1,8 @@
 # TP3 — Sauvegarder, restaurer et préparer la reprise d’une base PostgreSQL
 
-> **Prérequis :** TP1 et TP2 terminés. Les services PostgreSQL et pgAdmin sont disponibles, la base `nova_services` contient le schéma `ventes` et ses quatre tables, et les rôles du TP2 sont configurés. Les commandes Docker doivent être lancées depuis le dossier contenant le `compose.yaml` du TP1.
+## Prérequis
+
+TP1 et TP2 sont terminés. PostgreSQL et pgAdmin sont disponibles, `nova_services` contient le schéma `ventes` et ses quatre tables, et les rôles du TP2 sont configurés.
 
 ## Objectifs
 
@@ -19,6 +21,12 @@
 | [`TP3 — Sauvegarder, restaurer et préparer la reprise d’une base PostgreSQL.pdf`](./TP3%20%E2%80%94%20Sauvegarder%2C%20restaurer%20et%20pr%C3%A9parer%20la%20reprise%20d%E2%80%99une%20base%20PostgreSQL.pdf) | Sujet du TP |
 | [`Questions.md`](./Questions.md) | Réponses aux questions de compréhension |
 | [`images/`](./images/) | Captures d’écran du TP |
+
+## Environnement et précautions
+
+Les commandes Docker utilisent le fichier [`../environnement/compose.yaml`](../environnement/compose.yaml) et doivent être lancées depuis la racine avec `--env-file .env -f environnement/compose.yaml`. Les requêtes SQL se font dans pgAdmin avec `nova_admin`. Vérifiez `current_database()` avant chaque commande : la création des bases se fait dans `postgres`, tandis que les contrôles de données se font dans la base concernée.
+
+Ne modifiez pas `nova_services` après avoir enregistré l’état de référence. Gardez les sauvegardes et les fichiers exportés hors du dépôt et ne partagez pas de mots de passe.
 
 ## Stratégie proposée
 
@@ -48,11 +56,11 @@ Une fréquence seule ne garantit pas le RPO si plusieurs sauvegardes échouent :
 
 ## 1. Démarrer et vérifier l’environnement
 
-Depuis le dossier `TP1` (ou tout dossier contenant le `compose.yaml` du laboratoire), démarrez PostgreSQL et vérifiez les services :
+Depuis la racine du dépôt, démarrez PostgreSQL et vérifiez les services :
 
 ```bash
-docker compose up -d
-docker compose ps
+docker compose --env-file .env -f environnement/compose.yaml up -d
+docker compose --env-file .env -f environnement/compose.yaml ps
 ```
 
 Dans pgAdmin, ouvrez le Query Tool de `nova_services` avec le compte `nova_admin` :
@@ -136,14 +144,14 @@ Résultats attendus : **99.70, 189.90, 114.80, 79.80 et 99.80**.
 
 ## 3. Créer la sauvegarde logique
 
-Dans un terminal, placez-vous dans le dossier contenant le `compose.yaml` du TP1. Les commandes suivantes utilisent Bash ou Zsh.
+Dans un terminal Bash ou Zsh, placez-vous à la racine du dépôt, où se trouvent `.env` et `.gitignore`.
 
 Préparez un dossier de sauvegarde privé et vérifiez que les exports ne seront pas ajoutés au dépôt :
 
 ```bash
 umask 077
-mkdir -p backups
-chmod 700 backups
+mkdir -p environnement/backups
+chmod 700 environnement/backups
 cat .gitignore
 ```
 
@@ -151,14 +159,14 @@ Vérifiez que `.env` et `backups/` figurent dans `.gitignore`. Créez ensuite un
 
 ```bash
 TP3_DATE=$(date +%Y%m%d_%H%M%S)
-TP3_BACKUP="backups/nova_services_${TP3_DATE}.dump"
+TP3_BACKUP="environnement/backups/nova_services_${TP3_DATE}.dump"
 printf '%s\n' "$TP3_BACKUP"
 ```
 
 Gardez ce terminal ouvert : les variables `TP3_DATE` et `TP3_BACKUP` sont nécessaires pour les étapes suivantes. Créez l’archive au format custom. Le fichier `.partial` n’est renommé en sauvegarde qu’en cas de réussite :
 
 ```bash
-if docker compose exec -T postgres pg_dump -U nova_admin -d nova_services --format=custom > "${TP3_BACKUP}.partial"
+if docker compose --env-file .env -f environnement/compose.yaml exec -T postgres pg_dump -U nova_admin -d nova_services --format=custom > "${TP3_BACKUP}.partial"
 then
   mv "${TP3_BACKUP}.partial" "$TP3_BACKUP"
   printf 'Sauvegarde créée : %s\n' "$TP3_BACKUP"
@@ -182,7 +190,7 @@ ls -lh "$TP3_BACKUP"
 Affichez la liste des objets contenus dans l’archive :
 
 ```bash
-docker compose exec -T postgres pg_restore --list < "$TP3_BACKUP"
+docker compose --env-file .env -f environnement/compose.yaml exec -T postgres pg_restore --list < "$TP3_BACKUP"
 ```
 
 Vérifiez notamment la présence du schéma `ventes`, des quatre tables, des données (`TABLE DATA`), des contraintes et des ACL.
@@ -205,8 +213,8 @@ Une empreinte confirme que le fichier n’a pas changé depuis son calcul ; elle
 `pg_dump` sauvegarde une base, mais pas les rôles globaux de l’instance. Exportez-les séparément, sans mots de passe :
 
 ```bash
-TP3_GLOBALS="backups/globals_${TP3_DATE}.sql"
-if docker compose exec -T postgres pg_dumpall -U nova_admin --globals-only --no-role-passwords > "${TP3_GLOBALS}.partial"
+TP3_GLOBALS="environnement/backups/globals_${TP3_DATE}.sql"
+if docker compose --env-file .env -f environnement/compose.yaml exec -T postgres pg_dumpall -U nova_admin --globals-only --no-role-passwords > "${TP3_GLOBALS}.partial"
 then
   mv "${TP3_GLOBALS}.partial" "$TP3_GLOBALS"
   printf 'Objets globaux exportés : %s\n' "$TP3_GLOBALS"
@@ -238,7 +246,7 @@ GRANT CONNECT ON DATABASE nova_services_incident TO nova_lecture, nova_applicati
 Dans le terminal où `TP3_BACKUP` est défini, restaurez l’archive dans cette copie :
 
 ```bash
-docker compose exec -T postgres pg_restore \
+docker compose --env-file .env -f environnement/compose.yaml exec -T postgres pg_restore \
   -U nova_admin \
   --dbname=nova_services_incident \
   --single-transaction \
@@ -337,7 +345,7 @@ Dans le terminal où `TP3_BACKUP` est défini, chronométrez la restauration :
 
 ```bash
 TP3_RESTORE_DEBUT=$(date +%s)
-if docker compose exec -T postgres pg_restore \
+if docker compose --env-file .env -f environnement/compose.yaml exec -T postgres pg_restore \
   -U nova_admin \
   --dbname=nova_services_restauree \
   --clean \
@@ -431,7 +439,7 @@ Résultats attendus : `true`, `false`, `true`, `false`.
 Testez ensuite une vraie connexion d’Alice depuis le terminal :
 
 ```bash
-docker compose exec postgres \
+docker compose --env-file .env -f environnement/compose.yaml exec postgres \
   psql -h 127.0.0.1 -U alice_analyste -d nova_services_restauree -W
 ```
 
@@ -479,7 +487,7 @@ Rédigez une procédure qu’un autre administrateur pourrait appliquer. Elle do
 
 Le RTO ne correspond pas seulement à la durée de `pg_restore` : il couvre aussi le diagnostic, le choix de l’archive, les préparatifs, les vérifications, la validation et la remise en service.
 
-## Captures obligatoires
+## Captures et livrables
 
 | Capture | Preuve attendue |
 |---|---|
